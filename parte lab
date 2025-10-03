@@ -1,0 +1,59 @@
+#include <Arduino.h>
+#include <LiquidCrystal.h>
+
+#define led1 32
+#define led2 26
+#define led3 27
+#define pin_rs 17
+#define pin_e 13
+#define pin_d4 33
+#define pin_d5 16
+#define pin_d6 23
+#define pin_d7 25
+
+const int pot1 = 15;
+const int pot2 = 4;
+
+LiquidCrystal lcd(pin_rs, pin_e, pin_d4, pin_d5, pin_d6, pin_d7);
+
+int valor1 = 0;
+int valor2 = 0;
+int azul = 0;
+
+void setup() {
+  Serial.begin(115200);
+  lcd.begin(16, 2);
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Rojo Verde Azul");
+}
+
+void loop() {
+  valor1 = analogRead(pot1) >> 4;
+  valor2 = analogRead(pot2) >> 4;
+
+  Serial.print("Rojo: ");
+  Serial.print(valor1);
+  Serial.print(" Verde: ");
+  Serial.println(valor2);
+
+  if (Serial.available()) {
+    char dato = Serial.read();
+    if (dato == '+' && azul < 255) azul++;
+    if (dato == '-' && azul > 0) azul--;
+    Serial.print("Azul: ");
+    Serial.println(azul);
+  }
+
+  lcd.setCursor(0, 1);
+  lcd.print("R:");
+  lcd.print(valor1);
+  lcd.print(" G:");
+  lcd.print(valor2);
+  lcd.print(" B:");
+  lcd.print(azul);
+  lcd.print("   "); 
+  delay(300);
+}
+
+
